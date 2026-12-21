@@ -1,0 +1,90 @@
+.app {
+  min-height: 100vh;
+}
+
+.main-container {
+  max-width: 1100px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 5%;
+  background: #111827;
+  color: white;
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.logo span {
+  color: #22c55e;
+  font-size: 14px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.scoreboard {
+  background: #1e293b;
+  color: white;
+  padding: 35px;
+  border-radius: 16px;
+  text-align: center;
+}
+
+.match-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #22c55e;
+  font-weight: bold;
+}
+
+.score {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  margin: 35px 0;
+}
+
+.score h1 {
+  font-size: 38px;
+}
+
+.score h3 {
+  color: #cbd5e1;
+}
+
+.vs {
+  font-weight: bold;
+  color: #94a3b8;
+}
+
+.run-rate {
+  color: #22c55e;
+  font-weight: bold;
+}
+
+@media (max-width: 600px) {
+  .header-right {
+    display: none;
+  }
+
+  .scoreboard {
+    padding: 20px;
+  }
+
+  .score {
+    flex-direction: column;
+    gap: 20px;
+  }
+}
