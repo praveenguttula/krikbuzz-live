@@ -7,7 +7,15 @@ const authRoutes = require("./routes/authRoutes");
 
 const { protect, adminOnly } = require("./middleware/authMiddleware");
 
+const { startBallSimulator } = require("./services/ballSimulator");
+
+const matchRoutes = require("./routes/matchRoutes");
+
+const http = require("http");
+const { initializeWebSocket } = require("./services/websocketService");
+
 const app = express();
+const server = http.createServer(app);
 
 // Middleware
 app.use(cors());
@@ -23,6 +31,9 @@ app.get("/api/health", (req, res) => {
 // Authentication APIs
 app.use("/api/auth", authRoutes);
 
+//Match APIs
+app.use("/api/matches", matchRoutes);
+
 // Start server
 const PORT = process.env.PORT || 5000;
 
@@ -30,9 +41,13 @@ const startServer = async () => {
     try {
         await connectDB();
 
-        app.listen(PORT, () => {
-            console.log(`Krikbuzz Live server running on port ${PORT}`);
-        });
+server.listen(PORT, async () => {
+    console.log(`Krikbuzz Live server running on port ${PORT}`);
+
+    initializeWebSocket(server);
+
+    await startBallSimulator();
+});
     } catch (error) {
         console.error("Server startup failed:", error.message);
         process.exit(1);

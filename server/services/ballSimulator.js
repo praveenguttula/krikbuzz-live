@@ -1,0 +1,178 @@
+const { broadcastBall } = require("./websocketService");
+
+const Match = require("../models/Match");
+const Ball = require("../models/Ball");
+
+const players = {
+  batting: [
+    "Rohit Sharma",
+    "Virat Kohli",
+    "KL Rahul",
+    "Suryakumar Yadav",
+    "Hardik Pandya",
+  ],
+  bowling: [
+    "Pat Cummins",
+    "Mitchell Starc",
+    "Josh Hazlewood",
+    "Adam Zampa",
+  ],
+};
+
+const generateRuns = () => {
+  const possibleRuns = [0, 1, 2, 3, 4, 6];
+
+  return possibleRuns[
+    Math.floor(Math.random() * possibleRuns.length)
+  ];
+};
+
+// Create or restart the demo match
+const initializeDemoMatch = async () => {
+  let match = await Match.findOne({ matchId: "demo" });
+
+  if (!match) {
+    match = await Match.create({
+      matchId: "demo",
+      team1: {
+        name: "India",
+        shortName: "IND",
+      },
+      team2: {
+        name: "Australia",
+        shortName: "AUS",
+      },
+      status: "live",
+      innings: 1,
+      battingTeam: "India",
+      bowlingTeam: "Australia",
+      totalRuns: 0,
+      wickets: 0,
+      legalBalls: 0,
+    });
+
+    console.log("Demo match created successfully");
+  } else if (match.status === "completed") {
+    match.innings += 1;
+    match.status = "live";
+    match.totalRuns = 0;
+    match.wickets = 0;
+    match.legalBalls = 0;
+
+    const previousBattingTeam = match.battingTeam;
+    match.battingTeam = match.bowlingTeam;
+    match.bowlingTeam = previousBattingTeam;
+
+    await match.save();
+
+    console.log("New demo innings started");
+  }
+
+  return match;
+};
+
+// Generate one delivery
+const generateBall = async () => {
+  try {
+    const match = await Match.findOne({ matchId: "demo" });
+
+    if (!match || match.status !== "live") {
+      return;
+    }
+
+    // Get the last sequence number across ALL innings
+    const lastBall = await Ball.findOne({
+      matchId: "demo",
+    }).sort({ seq: -1 });
+
+    const nextSeq = lastBall ? lastBall.seq + 1 : 1;
+
+    const runs = generateRuns();
+    const wicket = Math.random() < 0.05;
+
+    const over = Math.floor(match.legalBalls / 6);
+    const ball = (match.legalBalls % 6) + 1;
+
+    const batsman =
+      players.batting[Math.floor(Math.random() * players.batting.length)];
+
+    const bowler =
+      players.bowling[Math.floor(Math.random() * players.bowling.length)];
+
+    const newBall = await Ball.create({
+      matchId: "demo",
+      innings: match.innings,
+      seq: nextSeq,
+      over,
+      ball,
+      batsman,
+      bowler,
+      runs: wicket ? 0 : runs,
+      wicket,
+      legalDelivery: true,
+      commentary: wicket
+        ? `${batsman} is out!`
+        : `${batsman} scored ${runs} runs.`,
+    });
+
+    match.totalRuns += wicket ? 0 : runs;
+    match.legalBalls += 1;
+
+    if (wicket) {
+      match.wickets += 1;
+    }
+
+    console.log(
+      `Seq ${nextSeq}: ${runs} runs | Score ${match.totalRuns}/${match.wickets}`
+    );
+
+    // Broadcast the new delivery
+    broadcastBall(newBall);
+
+    // Start a new innings after 20 overs or 10 wickets
+    if (match.wickets >= 10 || match.legalBalls >= 120) {
+      const previousBattingTeam = match.battingTeam;
+
+      match.innings += 1;
+      match.totalRuns = 0;
+      match.wickets = 0;
+      match.legalBalls = 0;
+
+      match.battingTeam = match.bowlingTeam;
+      match.bowlingTeam = previousBattingTeam;
+
+      console.log(`Starting innings ${match.innings}`);
+    }
+
+    await match.save();
+
+    return newBall;
+  } catch (error) {
+    console.error("Ball simulation error:", error.message);
+  }
+};
+
+// Start continuous simulation
+const startBallSimulator = async () => {
+  await initializeDemoMatch();
+
+  console.log("Live ball simulator started");
+
+  const runNextBall = async () => {
+    try {
+      await generateBall();
+    } catch (error) {
+      console.error("Simulator error:", error.message);
+    }
+
+    setTimeout(runNextBall, 3000);
+  };
+
+  runNextBall();
+};
+
+module.exports = {
+  initializeDemoMatch,
+  generateBall,
+  startBallSimulator,
+};
