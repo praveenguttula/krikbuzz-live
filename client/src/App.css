@@ -8,6 +8,8 @@
   padding: 20px;
 }
 
+/* Header */
+
 .header {
   display: flex;
   justify-content: space-between;
@@ -32,6 +34,8 @@
   align-items: center;
   gap: 12px;
 }
+
+/* Scoreboard */
 
 .scoreboard {
   background: #1e293b;
@@ -74,6 +78,67 @@
   font-weight: bold;
 }
 
+/* Live Ball Feed */
+
+.ball-feed {
+  margin-top: 25px;
+  padding: 25px;
+  background: #1e293b;
+  color: white;
+  border-radius: 16px;
+}
+
+.ball-feed h2 {
+  margin-bottom: 20px;
+  font-size: 22px;
+}
+
+.ball-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ball-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 14px;
+  background: #334155;
+  border-radius: 10px;
+}
+
+.ball-number {
+  min-width: 55px;
+  font-weight: bold;
+  color: #22c55e;
+}
+
+.ball-runs {
+  min-width: 35px;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.ball-commentary {
+  color: #cbd5e1;
+  font-size: 14px;
+}
+
+.wicket {
+  color: #ef4444;
+  font-weight: bold;
+}
+
+.ball-loading,
+.ball-empty {
+  color: #94a3b8;
+  text-align: center;
+  padding: 20px;
+}
+
+/* Mobile Responsive */
+
 @media (max-width: 600px) {
   .header-right {
     display: none;
@@ -86,5 +151,18 @@
   .score {
     flex-direction: column;
     gap: 20px;
+  }
+
+  .ball-feed {
+    padding: 18px;
+  }
+
+  .ball-item {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .ball-commentary {
+    font-size: 12px;
   }
 }
