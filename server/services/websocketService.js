@@ -145,6 +145,36 @@ const broadcastBall = (ball) => {
   });
 };
 
+// Broadcast wicket notification to connected fans
+const broadcastWicketNotification = (ball, match) => {
+  const matchClients = clients.get(ball.matchId);
+
+  if (!matchClients) {
+    return;
+  }
+
+  const notification = JSON.stringify({
+    type: "wicket",
+    matchId: ball.matchId,
+    innings: ball.innings,
+    batsman: ball.batsman,
+    bowler: ball.bowler,
+    wicketType: ball.wicketType || "Wicket",
+    score: `${match.totalRuns}/${match.wickets}`,
+    over: `${ball.over}.${ball.ball}`,
+    message: `WICKET! ${ball.batsman} is OUT! ${ball.bowler} takes the wicket.`,
+    timestamp: new Date(),
+  });
+
+  matchClients.forEach((state, client) => {
+    if (client.readyState === WebSocket.OPEN) {
+      client.send(notification);
+    }
+  });
+
+  console.log(`Wicket notification broadcast: ${ball.batsman}`);
+};
+
 // Broadcast new chat message to connected fans
 const broadcastChatMessage = (message) => {
   const matchClients = clients.get(message.matchId);
@@ -169,4 +199,5 @@ module.exports = {
   initializeWebSocket,
   broadcastBall,
   broadcastChatMessage,
+  broadcastWicketNotification,
 };

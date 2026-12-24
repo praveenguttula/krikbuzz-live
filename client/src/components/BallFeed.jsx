@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from "react";
 
 function BallFeed({ matchId }) {
   const [balls, setBalls] = useState([]);
+  const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
   const lastSeqRef = useRef(0);
 
   useEffect(() => {
@@ -29,6 +31,16 @@ function BallFeed({ matchId }) {
         try {
           const message = JSON.parse(event.data);
 
+          // Handle wicket notifications
+          if (message.type === "wicket") {
+            setNotifications((previous) =>
+              [message, ...previous].slice(0, 5)
+            );
+
+            return;
+          }
+
+          // Handle live ball deliveries
           if (
             message.type !== "ball" ||
             !Number.isSafeInteger(message.seq) ||
@@ -68,30 +80,70 @@ function BallFeed({ matchId }) {
     connectWebSocket();
 
     return () => {
-  isActive = false;
-  clearTimeout(reconnectTimer);
+      isActive = false;
+      clearTimeout(reconnectTimer);
 
-  if (socket) {
-    if (socket.readyState === WebSocket.CONNECTING) {
-      socket.onopen = () => {
-        socket.close(1000, "Component unmounted");
-      };
-    } else if (socket.readyState === WebSocket.OPEN) {
-      socket.close(1000, "Component unmounted");
-    }
-  }
-};
+      if (socket) {
+        if (socket.readyState === WebSocket.CONNECTING) {
+          socket.onopen = () => {
+            socket.close(1000, "Component unmounted");
+          };
+        } else if (socket.readyState === WebSocket.OPEN) {
+          socket.close(1000, "Component unmounted");
+        }
+      }
+    };
   }, [matchId]);
 
   return (
     <section className="ball-feed">
+
+      {/* Wicket Notifications */}
+      <div className="wicket-notifications" aria-live="polite">
+        {notifications.length > 0 && (
+          <>
+            <h2>Wicket Alerts</h2>
+
+            {notifications.map((notification, index) => (
+              <div
+                className="wicket-alert"
+                key={`${notification.innings}-${notification.over}-${notification.ball}-${index}`}
+              >
+                <h3>🔴 WICKET!</h3>
+
+                <p>{notification.message}</p>
+
+                <p>
+                  <strong>Batsman:</strong> {notification.batsman}
+                </p>
+
+                <p>
+                  <strong>Bowler:</strong> {notification.bowler}
+                </p>
+
+                <p>
+                  <strong>Score:</strong> {notification.score}
+                </p>
+
+                <small>
+                  Over: {notification.over}
+                </small>
+              </div>
+            ))}
+          </>
+        )}
+      </div>
+
+      {/* Ball Commentary */}
       <h2>🏏 Ball-by-Ball Commentary</h2>
 
       {loading && (
         <p className="ball-loading">Loading deliveries...</p>
       )}
 
-      {error && <p className="error-message">{error}</p>}
+      {error && (
+        <p className="error-message">{error}</p>
+      )}
 
       {!loading && balls.length === 0 && (
         <p className="ball-empty">Waiting for deliveries...</p>

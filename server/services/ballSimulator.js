@@ -1,7 +1,11 @@
 const { scoreOverPredictions } = require("./predictionScoring");
-const { broadcastBall } = require("./websocketService");
+const {
+  broadcastBall,
+  broadcastWicketNotification,
+} = require("./websocketService");
 const { generateCommentary } = require("./commentaryService");
 const { generateInningsSummary } = require("./inningsSummaryService");
+
 
 const Match = require("../models/Match");
 const Ball = require("../models/Ball");
@@ -137,7 +141,12 @@ const generateBall = async () => {
     );
 
     // Broadcast the new delivery
-    broadcastBall(newBall);
+broadcastBall(newBall);
+
+// Broadcast an instant notification when a wicket falls
+if (wicket) {
+  broadcastWicketNotification(newBall, match);
+}
 
     // Check whether the over has finished
 const overFinished =

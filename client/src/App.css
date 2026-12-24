@@ -509,3 +509,43 @@
     font-size: 13px;
   }
 }
+
+.wicket-notifications {
+  margin-bottom: 20px;
+}
+
+.wicket-alert {
+  background: #351719;
+  border: 1px solid #e53935;
+  border-left: 5px solid #ff3333;
+  border-radius: 10px;
+  padding: 15px;
+  margin-bottom: 12px;
+  color: white;
+  animation: wicketAlert 0.4s ease-in-out;
+}
+
+.wicket-alert h3 {
+  color: #ff5555;
+  margin-top: 0;
+}
+
+.wicket-alert p {
+  margin: 6px 0;
+}
+
+.wicket-alert small {
+  color: #cccccc;
+}
+
+@keyframes wicketAlert {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
