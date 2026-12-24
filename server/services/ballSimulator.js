@@ -1,6 +1,7 @@
 const { scoreOverPredictions } = require("./predictionScoring");
 const { broadcastBall } = require("./websocketService");
 const { generateCommentary } = require("./commentaryService");
+const { generateInningsSummary } = require("./inningsSummaryService");
 
 const Match = require("../models/Match");
 const Ball = require("../models/Ball");
@@ -153,21 +154,22 @@ if (overFinished) {
   );
 }
 
-    // Start a new innings after 20 overs or 10 wickets
-    if (match.wickets >= 10 || match.legalBalls >= 120) {
-      const previousBattingTeam = match.battingTeam;
+    // Generate summary before resetting the completed innings
+if (match.wickets >= 10 || match.legalBalls >= 120) {
+  await generateInningsSummary(match);
 
-      match.innings += 1;
-      match.totalRuns = 0;
-      match.wickets = 0;
-      match.legalBalls = 0;
+  const previousBattingTeam = match.battingTeam;
 
-      match.battingTeam = match.bowlingTeam;
-      match.bowlingTeam = previousBattingTeam;
+  match.innings += 1;
+  match.totalRuns = 0;
+  match.wickets = 0;
+  match.legalBalls = 0;
 
-      console.log(`Starting innings ${match.innings}`);
-    }
+  match.battingTeam = match.bowlingTeam;
+  match.bowlingTeam = previousBattingTeam;
 
+  console.log(`Starting innings ${match.innings}`);
+}
     await match.save();
 
     return newBall;
