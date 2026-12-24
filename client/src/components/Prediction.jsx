@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { API_BASE_URL } from "../services/api";
 
 function Prediction({ matchId, match }) {
   const [bucket, setBucket] = useState("");
@@ -19,7 +20,7 @@ function Prediction({ matchId, match }) {
   const fetchPredictionStatus = async () => {
     try {
       const response = await fetch(
-        `http://localhost:5000/api/matches/${matchId}/prediction-status`
+        `${API_BASE_URL}/api/matches/${matchId}/prediction-status`
       );
 
       const data = await response.json();
@@ -46,7 +47,7 @@ function Prediction({ matchId, match }) {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/matches/${matchId}/predictions/me`,
+        `${API_BASE_URL}/api/matches/${matchId}/predictions/me`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -70,7 +71,7 @@ function Prediction({ matchId, match }) {
   const fetchLeaderboard = async () => {
     try {
       const response = await fetch(
-        `http://localhost:5000/api/matches/${matchId}/leaderboard`
+        `${API_BASE_URL}/api/matches/${matchId}/leaderboard`
       );
 
       const data = await response.json();
@@ -133,7 +134,7 @@ function Prediction({ matchId, match }) {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/matches/${matchId}/predictions`,
+        `${API_BASE_URL}/api/matches/${matchId}/predictions`,
         {
           method: "POST",
           headers: {

@@ -7,7 +7,7 @@ import AskMatch from "./components/AskMatch";
 import "./App.css";
 import Login from "./components/Login";
 import Prediction from "./components/Prediction";
-
+import { API_BASE_URL } from "./services/api";
 function App() {
   const [match, setMatch] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -30,8 +30,8 @@ const handleLogout = () => {
     const fetchScoreboard = async () => {
       try {
         const response = await fetch(
-          "http://localhost:5000/api/matches/demo"
-        );
+  `${API_BASE_URL}/api/matches/demo`
+);
 
         if (!response.ok) {
           throw new Error("Unable to fetch live scoreboard");

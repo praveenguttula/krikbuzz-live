@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { WS_BASE_URL } from "../services/api";
 
 function BallFeed({ matchId }) {
   const [balls, setBalls] = useState([]);
@@ -18,8 +19,8 @@ function BallFeed({ matchId }) {
       if (!isActive) return;
 
       socket = new WebSocket(
-        `ws://localhost:5000/ws?matchId=${matchId}&since=${lastSeqRef.current}`
-      );
+  `${WS_BASE_URL}/ws?matchId=${matchId}&since=${lastSeqRef.current}`
+);
 
       socket.onopen = () => {
         console.log("Connected to live match WebSocket");

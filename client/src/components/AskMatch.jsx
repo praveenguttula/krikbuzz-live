@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { API_BASE_URL } from "../services/api";
 
 function AskMatch({ matchId }) {
   const [question, setQuestion] = useState("");
@@ -34,7 +35,7 @@ function AskMatch({ matchId }) {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/matches/${matchId}/ask`,
+       `${API_BASE_URL}/api/matches/${matchId}/ask`,
         {
           method: "POST",
           headers: {

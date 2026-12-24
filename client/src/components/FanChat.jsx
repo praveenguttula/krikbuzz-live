@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { API_BASE_URL, WS_BASE_URL } from "../services/api";
 
 function FanChat({ matchId }) {
   const [messages, setMessages] = useState([]);
@@ -18,7 +19,7 @@ function FanChat({ matchId }) {
     const fetchMessages = async () => {
       try {
         const response = await fetch(
-          `http://localhost:5000/api/matches/${matchId}/chat`
+          `${API_BASE_URL}/api/matches/${matchId}/chat`
         );
 
         if (!response.ok) {
@@ -48,7 +49,7 @@ useEffect(() => {
     if (!isActive) return;
 
     socket = new WebSocket(
-      `ws://localhost:5000/ws?matchId=${matchId}&since=0`
+      `${WS_BASE_URL}/ws?matchId=${matchId}&since=0`
     );
 
     socketRef.current = socket;
@@ -142,7 +143,7 @@ useEffect(() => {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/matches/${matchId}/chat`,
+        `${API_BASE_URL}/api/matches/${matchId}/chat`,
         {
           method: "POST",
           headers: {
