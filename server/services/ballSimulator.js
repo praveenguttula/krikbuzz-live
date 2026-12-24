@@ -1,5 +1,6 @@
 const { scoreOverPredictions } = require("./predictionScoring");
 const { broadcastBall } = require("./websocketService");
+const { generateCommentary } = require("./commentaryService");
 
 const Match = require("../models/Match");
 const Ball = require("../models/Ball");
@@ -111,9 +112,16 @@ const generateBall = async () => {
       runs: wicket ? 0 : runs,
       wicket,
       legalDelivery: true,
-      commentary: wicket
-        ? `${batsman} is out!`
-        : `${batsman} scored ${runs} runs.`,
+      commentary: generateCommentary({
+  runs: wicket ? 0 : runs,
+  wicket,
+  batsman,
+  bowler,
+  over,
+  ball,
+  totalRuns: match.totalRuns + (wicket ? 0 : runs),
+  totalWickets: match.wickets + (wicket ? 1 : 0),
+}),
     });
 
     match.totalRuns += wicket ? 0 : runs;
