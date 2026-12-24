@@ -59,8 +59,7 @@ const initializeWebSocket = (server) => {
         lastSentSeq: since,
       };
 
-      // Register client immediately.
-      // Live deliveries are queued while replay is running.
+      // Register client immediately
       if (!clients.has(matchId)) {
         clients.set(matchId, new Map());
       }
@@ -69,18 +68,18 @@ const initializeWebSocket = (server) => {
 
       console.log(`Fan connected to match: ${matchId}`);
 
-      // Get missed deliveries in ascending sequence order
+      // Get missed balls in ascending sequence order
       const missedBalls = await Ball.find({
         matchId,
         seq: { $gt: since },
       }).sort({ seq: 1 });
 
-      // Send historical deliveries first
+      // Send historical balls first
       for (const ball of missedBalls) {
         sendBall(ws, state, ball);
       }
 
-      // Send queued live deliveries after historical replay
+      // Send queued live balls after historical replay
       state.pending.sort((a, b) => a.seq - b.seq);
 
       for (const ball of state.pending) {
@@ -125,7 +124,7 @@ const initializeWebSocket = (server) => {
   console.log("WebSocket server initialized");
 };
 
-// Broadcast new delivery to connected fans
+// Broadcast new ball to connected fans
 const broadcastBall = (ball) => {
   const matchClients = clients.get(ball.matchId);
 
@@ -139,7 +138,6 @@ const broadcastBall = (ball) => {
     }
 
     if (state.replaying) {
-      // Queue live deliveries until historical replay finishes
       state.pending.push(ball);
     } else {
       sendBall(client, state, ball);
@@ -147,7 +145,28 @@ const broadcastBall = (ball) => {
   });
 };
 
+// Broadcast new chat message to connected fans
+const broadcastChatMessage = (message) => {
+  const matchClients = clients.get(message.matchId);
+
+  if (!matchClients) {
+    return;
+  }
+
+  const chatData = JSON.stringify({
+    type: "chat",
+    ...message.toObject(),
+  });
+
+  matchClients.forEach((state, client) => {
+    if (client.readyState === WebSocket.OPEN) {
+      client.send(chatData);
+    }
+  });
+};
+
 module.exports = {
   initializeWebSocket,
   broadcastBall,
+  broadcastChatMessage,
 };

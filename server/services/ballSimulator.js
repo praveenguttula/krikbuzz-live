@@ -1,3 +1,4 @@
+const { scoreOverPredictions } = require("./predictionScoring");
 const { broadcastBall } = require("./websocketService");
 
 const Match = require("../models/Match");
@@ -128,6 +129,21 @@ const generateBall = async () => {
 
     // Broadcast the new delivery
     broadcastBall(newBall);
+
+    // Check whether the over has finished
+const overFinished =
+  match.legalBalls % 6 === 0 ||
+  match.wickets >= 10 ||
+  match.legalBalls >= 120;
+
+// Score predictions when the over finishes
+if (overFinished) {
+  await scoreOverPredictions(
+    "demo",
+    match.innings,
+    over
+  );
+}
 
     // Start a new innings after 20 overs or 10 wickets
     if (match.wickets >= 10 || match.legalBalls >= 120) {
