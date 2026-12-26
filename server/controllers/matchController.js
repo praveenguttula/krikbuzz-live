@@ -76,8 +76,22 @@ const getMatchBalls = async (req, res) => {
       });
     }
 
+    const matchId = req.params.id;
+
+    // Find the latest innings
+    const latestBall = await Ball.findOne({ matchId })
+      .sort({ seq: -1 })
+      .select("innings")
+      .lean();
+
+    if (!latestBall) {
+      return res.status(200).json({ balls: [] });
+    }
+
+    // Fetch deliveries from the latest innings only
     const balls = await Ball.find({
-      matchId: req.params.id,
+      matchId,
+      innings: latestBall.innings,
       seq: { $gt: since },
     })
       .sort({ seq: 1 })
