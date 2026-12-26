@@ -6,7 +6,6 @@ const {
 const { generateCommentary } = require("./commentaryService");
 const { generateInningsSummary } = require("./inningsSummaryService");
 
-
 const Match = require("../models/Match");
 const Ball = require("../models/Ball");
 
@@ -78,8 +77,18 @@ const initializeDemoMatch = async () => {
   return match;
 };
 
+// Prevent overlapping simulator executions
+let isGeneratingBall = false;
+
 // Generate one delivery
 const generateBall = async () => {
+  if (isGeneratingBall) {
+    console.log("Previous delivery is still processing. Skipping call.");
+    return;
+  }
+
+  isGeneratingBall = true;
+
   try {
     const match = await Match.findOne({ matchId: "demo" });
 
@@ -101,10 +110,14 @@ const generateBall = async () => {
     const ball = (match.legalBalls % 6) + 1;
 
     const batsman =
-      players.batting[Math.floor(Math.random() * players.batting.length)];
+      players.batting[
+        Math.floor(Math.random() * players.batting.length)
+      ];
 
     const bowler =
-      players.bowling[Math.floor(Math.random() * players.bowling.length)];
+      players.bowling[
+        Math.floor(Math.random() * players.bowling.length)
+      ];
 
     const newBall = await Ball.create({
       matchId: "demo",
@@ -118,15 +131,15 @@ const generateBall = async () => {
       wicket,
       legalDelivery: true,
       commentary: generateCommentary({
-  runs: wicket ? 0 : runs,
-  wicket,
-  batsman,
-  bowler,
-  over,
-  ball,
-  totalRuns: match.totalRuns + (wicket ? 0 : runs),
-  totalWickets: match.wickets + (wicket ? 1 : 0),
-}),
+        runs: wicket ? 0 : runs,
+        wicket,
+        batsman,
+        bowler,
+        over,
+        ball,
+        totalRuns: match.totalRuns + (wicket ? 0 : runs),
+        totalWickets: match.wickets + (wicket ? 1 : 0),
+      }),
     });
 
     match.totalRuns += wicket ? 0 : runs;
@@ -137,53 +150,56 @@ const generateBall = async () => {
     }
 
     console.log(
-      `Seq ${nextSeq}: ${runs} runs | Score ${match.totalRuns}/${match.wickets}`
+      `Seq ${nextSeq}: ${over}.${ball} | ${runs} runs | Score ${match.totalRuns}/${match.wickets}`
     );
 
     // Broadcast the new delivery
-broadcastBall(newBall);
+    broadcastBall(newBall);
 
-// Broadcast an instant notification when a wicket falls
-if (wicket) {
-  broadcastWicketNotification(newBall, match);
-}
+    // Broadcast an instant notification when a wicket falls
+    if (wicket) {
+      broadcastWicketNotification(newBall, match);
+    }
 
     // Check whether the over has finished
-const overFinished =
-  match.legalBalls % 6 === 0 ||
-  match.wickets >= 10 ||
-  match.legalBalls >= 120;
+    const overFinished =
+      match.legalBalls % 6 === 0 ||
+      match.wickets >= 10 ||
+      match.legalBalls >= 120;
 
-// Score predictions when the over finishes
-if (overFinished) {
-  await scoreOverPredictions(
-    "demo",
-    match.innings,
-    over
-  );
-}
+    // Score predictions when the over finishes
+    if (overFinished) {
+      await scoreOverPredictions(
+        "demo",
+        match.innings,
+        over
+      );
+    }
 
     // Generate summary before resetting the completed innings
-if (match.wickets >= 10 || match.legalBalls >= 120) {
-  await generateInningsSummary(match);
+    if (match.wickets >= 10 || match.legalBalls >= 120) {
+      await generateInningsSummary(match);
 
-  const previousBattingTeam = match.battingTeam;
+      const previousBattingTeam = match.battingTeam;
 
-  match.innings += 1;
-  match.totalRuns = 0;
-  match.wickets = 0;
-  match.legalBalls = 0;
+      match.innings += 1;
+      match.totalRuns = 0;
+      match.wickets = 0;
+      match.legalBalls = 0;
 
-  match.battingTeam = match.bowlingTeam;
-  match.bowlingTeam = previousBattingTeam;
+      match.battingTeam = match.bowlingTeam;
+      match.bowlingTeam = previousBattingTeam;
 
-  console.log(`Starting innings ${match.innings}`);
-}
+      console.log(`Starting innings ${match.innings}`);
+    }
+
     await match.save();
 
     return newBall;
   } catch (error) {
     console.error("Ball simulation error:", error.message);
+  } finally {
+    isGeneratingBall = false;
   }
 };
 
