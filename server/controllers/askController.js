@@ -58,43 +58,42 @@ const askMatch = async (req, res) => {
         ? (totalRuns / (legalBalls / 6)).toFixed(2)
         : "0.00";
 
-    const normalizedQuestion = question.toLowerCase();
+    const normalizedQuestion = question.toLowerCase().trim();
 
-    let answer = "";
+let answer = "";
 
-    // Runs
-    if (
-      normalizedQuestion.includes("run") &&
-      !normalizedQuestion.includes("rate")
-    ) {
-      answer = `The batting team has scored ${totalRuns} runs in innings ${match.innings}.`;
-    }
+// Current score
+if (
+  normalizedQuestion.includes("current score") ||
+  normalizedQuestion.includes("score") ||
+  normalizedQuestion.includes("what is the score")
+) {
+  answer = `The current score is ${totalRuns}/${totalWickets} in ${overs} overs.`;
+}
 
-    // Wickets
-    else if (normalizedQuestion.includes("wicket")) {
-      answer = `${totalWickets} wickets have fallen in innings ${match.innings}.`;
-    }
+// Run rate
+else if (
+  normalizedQuestion.includes("run rate") ||
+  normalizedQuestion.includes("scoring rate")
+) {
+  answer = `The current run rate is ${runRate} runs per over.`;
+}
 
-    // Run rate
-    else if (
-      normalizedQuestion.includes("run rate") ||
-      normalizedQuestion.includes("scoring rate")
-    ) {
-      answer = `The current run rate is ${runRate} runs per over.`;
-    }
+// Wickets
+else if (normalizedQuestion.includes("wicket")) {
+  answer = `${totalWickets} wickets have fallen in innings ${match.innings}.`;
+}
 
-    // Overs
-    else if (
-      normalizedQuestion.includes("over") ||
-      normalizedQuestion.includes("ball")
-    ) {
-      answer = `The team has faced ${legalBalls} legal deliveries (${overs} overs) in innings ${match.innings}.`;
-    }
+// Runs
+else if (normalizedQuestion.includes("run")) {
+  answer = `The batting team has scored ${totalRuns} runs in innings ${match.innings}.`;
+}
 
-    // Batting team
+// Batting team
 else if (
   normalizedQuestion.includes("batting team") ||
-  normalizedQuestion.includes("who is batting")
+  normalizedQuestion.includes("who is batting") ||
+  normalizedQuestion.includes("which team is batting")
 ) {
   answer = `The current batting team is ${match.battingTeam || "not available"}.`;
 }
@@ -102,16 +101,24 @@ else if (
 // Bowling team
 else if (
   normalizedQuestion.includes("bowling team") ||
-  normalizedQuestion.includes("who is bowling")
+  normalizedQuestion.includes("who is bowling") ||
+  normalizedQuestion.includes("which team is bowling")
 ) {
   answer = `The current bowling team is ${match.bowlingTeam || "not available"}.`;
 }
 
-    // Unknown question
-    else {
-      answer =
-        "I don't have enough verified match data to answer that question.";
-    }
+// Overs
+else if (
+  normalizedQuestion.includes("over") ||
+  normalizedQuestion.includes("ball")
+) {
+  answer = `The team has faced ${legalBalls} legal deliveries (${overs} overs) in innings ${match.innings}.`;
+}
+
+// Unknown question
+else {
+  answer = "I don't have enough verified match data to answer that question.";
+}
 
     return res.status(200).json({
       answer,
