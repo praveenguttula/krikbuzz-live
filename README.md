@@ -248,3 +248,70 @@ The objective of Krikbuzz Live is to demonstrate a real-time cricket platform co
 ---
 
 *Built as a full-stack development project for the India AI Open Round 2 challenge.*
+
+
+## 🧪 Evaluator Testing Guide
+
+### Accessing the Application
+
+Live Application: https://krikbuzz-live-seven-xi.vercel.app
+
+Evaluators can create an account using the Sign Up option or log in using credentials shared through the competition's approved private channel.
+
+### Feature Testing
+
+| Feature | Implementation Status |
+|---|---|
+| User registration | Implemented |
+| User login and JWT authentication | Implemented |
+| Live cricket scoreboard | Implemented |
+| Automatic ball simulator | Implemented |
+| WebSocket live updates | Implemented |
+| WebSocket reconnection and replay | Implemented and tested |
+| Ball-by-ball commentary | Implemented (rule-based) |
+| Wicket notifications | Implemented |
+| Fan chat | Implemented |
+| Chat persistence | Implemented |
+| AI chat moderation | Implemented |
+| Over predictions | Implemented |
+| Duplicate prediction protection | Implemented |
+| Automatic prediction scoring | Implemented |
+| Live leaderboard | Implemented |
+| Ask Match | Implemented (database-driven) |
+| Automatic innings summaries | Implemented |
+| Responsive mobile interface | Implemented |
+
+### AI Usage Log
+
+**OpenAI Moderation API**
+- Used to moderate fan chat messages.
+- Checks submitted messages before they are stored and broadcast.
+- Flagged messages are rejected.
+
+**AI-assisted Development**
+- AI assistance was used during development for code guidance, debugging, architecture planning, documentation and testing support.
+- Generated code and suggestions were reviewed and tested during implementation.
+
+**Automated Application Logic**
+- Ball-by-ball commentary uses rule-based cricket descriptions.
+- Ask Match retrieves stored match information using predefined question patterns.
+- Innings summaries are generated using stored ball records and match statistics.
+
+These automated features do not currently use a generative LLM for commentary or Ask Match.
+
+### Testing Summary
+
+The following production checks were performed:
+
+- Authentication and registration.
+- Fan chat and persistent messages.
+- Chat moderation.
+- Prediction submission and duplicate prevention.
+- Leaderboard retrieval.
+- Ask Match responses.
+- Automatic scoreboard and commentary updates.
+- Wicket notifications.
+- Innings summary persistence.
+- Mobile responsiveness.
+- WebSocket connection and reconnection.
+- Missed-ball replay after reconnection.
